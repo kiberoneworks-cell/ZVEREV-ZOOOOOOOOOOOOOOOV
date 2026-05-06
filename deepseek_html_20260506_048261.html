@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>NEO VPN | Защищенное подключение</title>
+    <!-- Google Fonts + Font Awesome для иконок (профессиональный вид) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: radial-gradient(circle at 10% 30%, #0b1120, #03060f);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+        }
+
+        /* главная карта VPN */
+        .vpn-container {
+            max-width: 1300px;
+            width: 100%;
+            background: rgba(15, 25, 45, 0.65);
+            backdrop-filter: blur(14px);
+            border-radius: 56px;
+            padding: 30px 28px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.08);
+            border: 1px solid rgba(72, 187, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        /* шапка */
+        .vpn-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid rgba(72, 187, 255, 0.25);
+            margin-bottom: 32px;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            background: linear-gradient(135deg, #2b6eff, #0b4bdb);
+            width: 48px;
+            height: 48px;
+            border-radius: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: white;
+            box-shadow: 0 8px 18px rgba(0, 80, 255, 0.3);
+        }
+
+        .logo-text {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(120deg, #ffffff, #9bc5ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .badge {
+            background: rgba(0, 255, 170, 0.15);
+            padding: 6px 14px;
+            border-radius: 60px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #8effd2;
+            border: 1px solid rgba(0, 255, 191, 0.3);
+        }
+
+        /* основная сетка */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 28px;
+        }
+
+        @media (max-width: 800px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+            .vpn-container {
+                padding: 20px;
+            }
+        }
+
+        /* карточка статуса */
+        .status-card {
+            background: rgba(6, 14, 28, 0.7);
+            border-radius: 38px;
+            padding: 24px 22px;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(0, 153, 255, 0.25);
+            transition: all 0.2s;
+        }
+
+        .connection-status {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #071126;
+            padding: 8px 20px;
+            border-radius: 100px;
+        }
+
+        .led {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #ff4d4d;
+            box-shadow: 0 0 6px #ff4d4d;
+            transition: 0.2s;
+        }
+
+        .led.active {
+            background-color: #1eff8e;
+            box-shadow: 0 0 12px #00ff88;
+        }
+
+        .status-text {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #eef5ff;
+        }
+
+        .server-info {
+            margin: 20px 0;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            font-size: 0.95rem;
+        }
+
+        .info-label {
+            color: #8a9fc0;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-value {
+            color: white;
+            font-weight: 600;
+            font-family: monospace;
+            letter-spacing: 0.5px;
+        }
+
+        .timer-section {
+            background: #010a1a;
+            border-radius: 28px;
+            padding: 18px;
+            text-align: center;
+            margin-top: 16px;
+        }
+
+        .timer-digits {
+            font-size: 2rem;
+            font-weight: 700;
+            font-family: monospace;
+            color: #6bc6ff;
+        }
+
+        /* кнопка подключения */
+        .vpn-btn {
+            margin-top: 28px;
+            width: 100%;
+            background: linear-gradient(95deg, #0057e0, #3f8eff);
+            border: none;
+            padding: 16px 0;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border-radius: 60px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 8px 20px rgba(0, 86, 179, 0.4);
+        }
+
+        .vpn-btn:active {
+            transform: scale(0.97);
+        }
+
+        .vpn-btn.disconnect-btn {
+            background: linear-gradient(95deg, #3a2c3b, #631d34);
+            box-shadow: 0 5px 12px rgba(150, 0, 50, 0.3);
+        }
+
+        /* список серверов */
+        .servers-section {
+            background: rgba(6, 14, 28, 0.7);
+            border-radius: 38px;
+            padding: 24px 22px;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(0, 153, 255, 0.25);
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #cae9ff;
+        }
+
+        .server-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        .server-item {
+            background: rgba(18, 30, 52, 0.7);
+            border-radius: 48px;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .server-item:hover {
+            background: rgba(38, 70, 110, 0.7);
+            border-color: #2f8eff;
+            transform: translateX(6px);
+        }
+
+        .server-item.active-server {
+            background: linear-gradient(95deg, #002c63, #0040a5);
+            border-left: 5px solid #3effc4;
+            box-shadow: 0 4px 12px #003f7f;
+        }
+
+        .server-name {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-weight: 600;
+            color: #ecf9ff;
+        }
+
+        .ping-indicator {
+            background: #0c1f2e;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-family: monospace;
+            color: #80ffbf;
+        }
+
+        .traffic-stats {
+            display: flex;
+            justify-content: space-between;
+            background: #030d1c;
+            border-radius: 32px;
+            padding: 16px;
+            margin-top: 20px;
+        }
+
+        .traffic-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .traffic-value {
+            font-weight: 800;
+            font-size: 1.3rem;
+            color: #d0f0ff;
+        }
+
+        i {
+            color: #3c9eff;
+        }
+
+        footer {
+            margin-top: 32px;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #4f6382;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding-top: 20px;
+        }
+
+        @keyframes pulse-glow {
+            0% { text-shadow: 0 0 0px cyan; }
+            100% { text-shadow: 0 0 6px #00c8ff; }
+        }
+        .connected-glow {
+            animation: pulse-glow 1.2s infinite alternate;
+        }
+    </style>
+</head>
+<body>
+
+<div class="vpn-container">
+    <div class="vpn-header">
+        <div class="logo-area">
+            <div class="logo-icon"><i class="fas fa-shield-haltered"></i></div>
+            <div class="logo-text">NeoVPN • Secure Core</div>
+        </div>
+        <div class="badge"><i class="fas fa-lock"></i> AES-256 • No-logs</div>
+    </div>
+
+    <div class="dashboard">
+        <!-- левая панель: Состояние -->
+        <div class="status-card">
+            <div class="connection-status">
+                <div class="status-badge">
+                    <span class="led" id="ledIndicator"></span>
+                    <span class="status-text" id="statusLabel">Отключено</span>
+                </div>
+                <i class="fas fa-wifi" style="opacity: 0.6;"></i>
+            </div>
+
+            <div class="server-info">
+                <div class="info-row">
+                    <span class="info-label"><i class="fas fa-globe-americas"></i> Сервер</span>
+                    <span class="info-value" id="currentServerLabel">—</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label"><i class="fas fa-ip"></i> Виртуальный IP</span>
+                    <span class="info-value" id="virtualIp">—</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label"><i class="fas fa-charging-station"></i> Пинг</span>
+                    <span class="info-value" id="pingValue">—</span>
+                </div>
+            </div>
+
+            <div class="timer-section">
+                <div><i class="fas fa-hourglass-half"></i> Время в сессии</div>
+                <div class="timer-digits" id="sessionTimer">00:00:00</div>
+            </div>
+
+            <button class="vpn-btn" id="toggleVpnBtn">
+                <i class="fas fa-power-off"></i> <span id="btnText">Подключиться</span>
+            </button>
+        </div>
+
+        <!-- правая панель: Серверы и трафик -->
+        <div class="servers-section">
+            <div class="section-title">
+                <i class="fas fa-server"></i> Выбери локацию
+            </div>
+            <div class="server-list" id="serverListContainer">
+                <!-- серверы заполняются через js, но для наглядности создадим структуру динамически -->
+            </div>
+
+            <div class="traffic-stats">
+                <div class="traffic-item">
+                    <i class="fas fa-download"></i>
+                    <div class="traffic-value" id="downData">0 MB</div>
+                    <div style="font-size: 0.7rem;">Загрузка</div>
+                </div>
+                <div class="traffic-item">
+                    <i class="fas fa-upload"></i>
+                    <div class="traffic-value" id="upData">0 MB</div>
+                    <div style="font-size: 0.7rem;">Отдача</div>
+                </div>
+                <div class="traffic-item">
+                    <i class="fas fa-gauge-high"></i>
+                    <div class="traffic-value" id="speedMeter">0</div>
+                    <div style="font-size: 0.7rem;">Мбит/с</div>
+                </div>
+            </div>
+            <div class="info-row" style="margin-top: 12px; border-bottom: none; justify-content: center;">
+                <span style="font-size: 0.7rem; color:#7a8fb0;"><i class="fas fa-shield"></i> Трафик симулируется в демо-режиме</span>
+            </div>
+        </div>
+    </div>
+    <footer>
+        <i class="fas fa-code-branch"></i> Технология WireGuard® (симуляция) • данные не передаются • интерфейс VPN-клиента
+    </footer>
+</div>
+
+<script>
+    // ---------- VPN ДЕМОНСТРАЦИОННЫЙ ИНТЕРФЕЙС ----------
+    // Имитация подключения, трафика и статистики.
+    // Никакие реальные данные не перенаправляются. Чисто визуальный опыт.
+
+    // Список доступных серверов с эмуляцией пинга и IP-диапазонами
+    const servers = [
+        { id: 'us', name: '🇺🇸 США (Нью-Йорк)', flag: '🇺🇸', ipPrefix: '185.214.52', pingBase: 32, location: 'Нью-Йорк' },
+        { id: 'uk', name: '🇬🇧 Лондон', flag: '🇬🇧', ipPrefix: '91.123.45', pingBase: 28, location: 'Лондон' },
+        { id: 'de', name: '🇩🇪 Франкфурт', flag: '🇩🇪', ipPrefix: '84.38.127', pingBase: 18, location: 'Франкфурт' },
+        { id: 'jp', name: '🇯🇵 Токио', flag: '🇯🇵', ipPrefix: '103.89.234', pingBase: 95, location: 'Токио' },
+        { id: 'sg', name: '🇸🇬 Сингапур', flag: '🇸🇬', ipPrefix: '156.34.211', pingBase: 55, location: 'Сингапур' }
+    ];
+
+    // Состояние приложения
+    let isConnected = false;
+    let selectedServerId = 'us';   // по умолчанию США
+    let activeServerObj = servers.find(s => s.id === selectedServerId);
+    
+    // Данные для имитации трафика
+    let downloadMB = 0;
+    let uploadMB = 0;
+    let currentSpeedMbps = 0;
+    let trafficInterval = null;
+    let speedInterval = null;
+    let sessionSeconds = 0;
+    let sessionInterval = null;
+    let currentPing = 32;
+    
+    // DOM элементы
+    const ledIndicator = document.getElementById('ledIndicator');
+    const statusLabel = document.getElementById('statusLabel');
+    const currentServerLabel = document.getElementById('currentServerLabel');
+    const virtualIpSpan = document.getElementById('virtualIp');
+    const pingValueSpan = document.getElementById('pingValue');
+    const sessionTimerDiv = document.getElementById('sessionTimer');
+    const toggleBtn = document.getElementById('toggleVpnBtn');
+    const btnTextSpan = document.getElementById('btnText');
+    const downDataSpan = document.getElementById('downData');
+    const upDataSpan = document.getElementById('upData');
+    const speedMeterSpan = document.getElementById('speedMeter');
+    const serverListContainer = document.getElementById('serverListContainer');
+
+    // Вспомогательная функция форматирования времени
+    function formatTime(sec) {
+        let hrs = Math.floor(sec / 3600);
+        let mins = Math.floor((sec % 3600) / 60);
+        let secs = sec % 60;
+        return `${hrs.toString().padStart(2,'0')}:${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
+    }
+
+    // Обновление UI для серверов, выделение active
+    function renderServerList() {
+        serverListContainer.innerHTML = '';
+        servers.forEach(server => {
+            const serverDiv = document.createElement('div');
+            serverDiv.className = `server-item ${selectedServerId === server.id && !isConnected ? 'active-server' : ''} ${selectedServerId === server.id && isConnected ? 'active-server' : ''}`;
+            if (!isConnected && selectedServerId === server.id) serverDiv.classList.add('active-server');
+            if (isConnected && selectedServerId === server.id) serverDiv.classList.add('active-server');
+            
+            serverDiv.innerHTML = `
+                <div class="server-name">
+                    <span style="font-size: 1.8rem;">${server.flag}</span>
+                    <span>${server.name}</span>
+                </div>
+                <div class="ping-indicator"><i class="fas fa-waveform"></i> ${server.pingBase} ms</div>
+            `;
+            // Обработчик выбора сервера – только если не подключены
+            serverDiv.addEventListener('click', (e) => {
+                if (isConnected) {
+                    // легкая вибрация уведомления, нельзя сменить сервер во время сессии
+                    showTemporaryWarning("Сначала отключитесь от VPN, чтобы сменить сервер!");
+                    return;
+                }
+                selectedServerId = server.id;
+                activeServerObj = servers.find(s => s.id === selectedServerId);
+                updateServerInfoUI();
+                renderServerList(); // перерисовать выделение
+                // обновить отображаемый текущий сервер в статусной карточке
+                if(!isConnected) currentServerLabel.innerText = `${activeServerObj.name}`;
+                else currentServerLabel.innerText = `${activeServerObj.name} (активен)`;
+                // сгенерировать фейковый IP по новому серверу (визуально)
+                const fakeIp = generateFakeIp(activeServerObj);
+                if(!isConnected) virtualIpSpan.innerText = fakeIp;
+                // обновить пинг в блоке информации (базовый)
+                currentPing = activeServerObj.pingBase + Math.floor(Math.random() * 12);
+                pingValueSpan.innerText = `${currentPing} ms`;
+            });
+            serverListContainer.appendChild(serverDiv);
+        });
+    }
+
+    function generateFakeIp(server) {
+        // генерирует уникальный IP-адрес для сервера в демонстрационных целях
+        let lastOctet = Math.floor(Math.random() * 200) + 10;
+        return `${server.ipPrefix}.${lastOctet}`;
+    }
+
+    function updateServerInfoUI() {
+        if (activeServerObj) {
+            if(!isConnected) currentServerLabel.innerText = `${activeServerObj.name}`;
+            const tempIp = generateFakeIp(activeServerObj);
+            if(!isConnected) virtualIpSpan.innerText = tempIp;
+            currentPing = activeServerObj.pingBase + Math.floor(Math.random() * 8);
+            pingValueSpan.innerText = `${currentPing} ms`;
+        }
+    }
+
+    // показывать временное сообщение (alert-стиль но мягче)
+    function showTemporaryWarning(msg) {
+        const toast = document.createElement('div');
+        toast.innerText = msg;
+        toast.style.position = 'fixed';
+        toast.style.bottom = '30px';
+        toast.style.left = '50%';
+        toast.style.transform = 'translateX(-50%)';
+        toast.style.background = '#ff3344cc';
+        toast.style.backdropFilter = 'blur(12px)';
+        toast.style.color = 'white';
+        toast.style.padding = '12px 28px';
+        toast.style.borderRadius = '60px';
+        toast.style.fontWeight = 'bold';
+        toast.style.zIndex = '999';
+        toast.style.fontSize = '0.85rem';
+        toast.style.border = '1px solid #ffb0b0';
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2100);
+    }
+
+    // остановка всех имитаций трафика / таймеров
+    function stopTrafficAndTimers() {
+        if (trafficInterval) clearInterval(trafficInterval);
+        if (speedInterval) clearInterval(speedInterval);
+        if (sessionInterval) clearInterval(sessionInterval);
+        trafficInterval = null;
+        speedInterval = null;
+        sessionInterval = null;
+    }
+
+    // сброс счетчиков данных и скорости
+    function resetDataCounters() {
+        downloadMB = 0;
+        uploadMB = 0;
+        currentSpeedMbps = 0;
+        downDataSpan.innerText = '0 MB';
+        upDataSpan.innerText = '0 MB';
+        speedMeterSpan.innerText = '0';
+    }
+
+    // запуск симуляции активного подключения (трафик + сессия)
+    function startVPNTrafficSimulation() {
+        if (trafficInterval) clearInterval(trafficInterval);
+        if (speedInterval) clearInterval(speedInterval);
+        // имитация передачи данных: загрузка + отдача ~ 0.2-2 МБ в сек
+        trafficInterval = setInterval(() => {
+            if (!isConnected) return;
+            let downInc = parseFloat((Math.random() * 1.5 + 0.2).toFixed(2));
+            let upInc = parseFloat((Math.random() * 0.7 + 0.1).toFixed(2));
+            downloadMB += downInc;
+            uploadMB += upInc;
+            downDataSpan.innerText = `${downloadMB.toFixed(1)} MB`;
+            upDataSpan.innerText = `${uploadMB.toFixed(1)} MB`;
+        }, 1000);
+        
+        // имитация скорости (Мбит/с) - динамическая вариация
+        speedInterval = setInterval(() => {
+            if (!isConnected) {
+                speedMeterSpan.innerText = '0';
+                return;
+            }
+            let newSpeed = (Math.random() * 55 + 12).toFixed(0);
+            currentSpeedMbps = newSpeed;
+            speedMeterSpan.innerText = currentSpeedMbps;
+        }, 1800);
+    }
+
+    function startSessionTimer() {
+        if (sessionInterval) clearInterval(sessionInterval);
+        sessionSeconds = 0;
+        sessionTimerDiv.innerText = formatTime(0);
+        sessionInterval = setInterval(() => {
+            if (!isConnected) return;
+            sessionSeconds++;
+            sessionTimerDiv.innerText = formatTime(sessionSeconds);
+        }, 1000);
+    }
+
+    // подключение VPN (демо)
+    function connectVPN() {
+        if (isConnected) return;
+        // активируем статус
+        isConnected = true;
+        // Обновить серверную информацию: активный сервер
+        activeServerObj = servers.find(s => s.id === selectedServerId);
+        // Сгенерировать "виртуальный IP" для выбранной локации
+        const virtualIp = generateFakeIp(activeServerObj);
+        virtualIpSpan.innerText = virtualIp;
+        currentServerLabel.innerText = `${activeServerObj.name} ● активен`;
+        // пинг становится чуть ниже или рандом во время сессии
+        let dynamicPing = activeServerObj.pingBase + Math.floor(Math.random() * 15);
+        pingValueSpan.innerText = `${dynamicPing} ms`;
+        // Визуальные эффекты
+        ledIndicator.classList.add('active');
+        statusLabel.innerText = "ЗАЩИЩЕНО";
+        toggleBtn.classList.add('disconnect-btn');
+        btnTextSpan.innerHTML = '<i class="fas fa-unlock-alt"></i> Отключиться';
+        
+        // сбросить старые счетчики перед стартом новой сессии
+        resetDataCounters();
+        // запуск имитаций
+        startVPNTrafficSimulation();
+        startSessionTimer();
+        
+        // небольшая анимация уведомления
+        showTemporaryWarning("✅ VPN подключен! Ваши данные зашифрованы (демо-режим)");
+        // перерисовать серверный список (заблокировать стили активного сервера, но кнопки выбора остаются, но с предупреждением)
+        renderServerList();
+    }
+
+    // отключение
+    function disconnectVPN() {
+        if (!isConnected) return;
+        isConnected = false;
+        // остановить всю эмуляцию трафика
+        stopTrafficAndTimers();
+        // сброс интерфейса
+        ledIndicator.classList.remove('active');
+        statusLabel.innerText = "Отключено";
+        toggleBtn.classList.remove('disconnect-btn');
+        btnTextSpan.innerHTML = '<i class="fas fa-power-off"></i> Подключиться';
+        // восстановить информацию без соединения
+        currentServerLabel.innerText = `${activeServerObj.name}`;
+        const fakeIpOff = generateFakeIp(activeServerObj);
+        virtualIpSpan.innerText = fakeIpOff;
+        pingValueSpan.innerText = `${activeServerObj.pingBase} ms`;
+        sessionTimerDiv.innerText = formatTime(0);
+        // сброс счетчиков трафика
+        resetDataCounters();
+        speedMeterSpan.innerText = '0';
+        downDataSpan.innerText = '0 MB';
+        upDataSpan.innerText = '0 MB';
+        // перерендер серверов, чтобы подсветить выбранный
+        renderServerList();
+        showTemporaryWarning("🔒 VPN отключен. Ваше соединение не защищено (симуляция)");
+    }
+
+    // тоггл кнопки
+    function toggleVPN() {
+        if (isConnected) {
+            disconnectVPN();
+        } else {
+            connectVPN();
+        }
+    }
+
+    // инициализация начального UI
+    function initUI() {
+        activeServerObj = servers.find(s => s.id === selectedServerId);
+        renderServerList();
+        // Установка начальных значений
+        ledIndicator.classList.remove('active');
+        statusLabel.innerText = "Отключено";
+        const defaultIp = generateFakeIp(activeServerObj);
+        virtualIpSpan.innerText = defaultIp;
+        currentServerLabel.innerText = `${activeServerObj.name}`;
+        pingValueSpan.innerText = `${activeServerObj.pingBase} ms`;
+        sessionTimerDiv.innerText = formatTime(0);
+        resetDataCounters();
+        toggleBtn.addEventListener('click', toggleVPN);
+    }
+
+    // добавление защитного псевдо-выхода (при ошибке выбора)
+    initUI();
+</script>
+</body>
+</html>
